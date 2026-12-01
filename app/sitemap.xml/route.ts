@@ -5,7 +5,7 @@ import subdivisions from "../service-area/subdivisions.json";
 
 export async function GET() {
   const baseUrl = SITE_URL;
-  const today = new Date().toISOString().split("T")[0];
+  // lastmod only where a stored content date exists (blog post dates); never the build time.
 
   // Main pages with proper priorities
   const mainPages = [
@@ -39,10 +39,15 @@ export async function GET() {
     path: `blog/${post.slug}`,
     priority: "0.6",
     changefreq: "monthly",
+    lastmod: post.date,
   }));
 
   // Combine all URLs
-  const allUrls = [...mainPages, ...subdivisionPages, ...blogUrls];
+  const allUrls: { path: string; priority: string; changefreq: string; lastmod?: string }[] = [
+    ...mainPages,
+    ...subdivisionPages,
+    ...blogUrls,
+  ];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -50,8 +55,8 @@ export async function GET() {
     .map(
       (url) => `
     <url>
-      <loc>${baseUrl}/${url.path}</loc>
-      <lastmod>${today}</lastmod>
+      <loc>${baseUrl}/${url.path}</loc>${url.lastmod ? `
+      <lastmod>${url.lastmod}</lastmod>` : ""}
       <changefreq>${url.changefreq}</changefreq>
       <priority>${url.priority}</priority>
     </url>`,

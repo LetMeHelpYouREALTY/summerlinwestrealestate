@@ -21,7 +21,6 @@ interface MetadataFile {
 
 export async function GET() {
   const baseUrl = SITE_URL;
-  const today = new Date().toISOString().split("T")[0];
   
   // Define image directories to scan
   const imageDirectories = [
@@ -96,7 +95,6 @@ export async function GET() {
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${baseUrl}/</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     ${imageUrls.map(img => `
